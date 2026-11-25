@@ -1,24 +1,18 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { type Locale, locale, localeDisplayName, restoreLocale, setLocale, supLocales, t } from '#lib/i18n/index.ts'
+  import { type Locale, locale, localeLabels, matchesLocaleSearch, setLocale, supLocales, t } from '#lib/i18n/index.ts'
 
   let dialog: HTMLDialogElement
   let search: string = ''
   let isErr: boolean = false
   let sel: number = 0
-  let displayNames: Record<Locale, string>
-  let query: string
+  let displayNames: Record<Locale, ReturnType<typeof localeLabels>>
   let filtered: Locale[]
 
-  $: displayNames = Object.fromEntries(supLocales.map((code: Locale): [Locale, string] => [code, localeDisplayName(code, $locale)]))
-  $: query = norm(search)
-  $: filtered = supLocales.filter((code: Locale): boolean => norm(`${displayNames[code]} ${code}`).includes(query))
-
-  onMount(restoreLocale)
-
-  function norm(val: string): string {
-    return val.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
-  }
+  $: displayNames = Object.fromEntries(supLocales.map((code) => [code, localeLabels(code, $locale)]))
+  $: filtered = supLocales.filter((code) => {
+    const labels = displayNames[code]
+    return labels !== undefined && matchesLocaleSearch(code, labels, search)
+  })
 
   function openDialog(): void {
     sel += 1
@@ -85,8 +79,10 @@
       <div class="locale-grid" translate="no">
         {#each filtered as code (code)}
           <button class:selected={code === $locale} type="button" aria-pressed={code === $locale} onclick={(): Promise<void> => choose(code)}>
-            <span lang={code}>{displayNames[code]}</span>
-            <small dir="ltr">{code.toUpperCase()}</small>
+            <span class="locale-name" lang={$locale === 'ns' ? 'nso' : $locale} dir="auto">{displayNames[code]?.localized ?? code.toUpperCase()}</span>
+            {#if displayNames[code]?.localized !== code.toUpperCase()}
+              <small dir="ltr">{code.toUpperCase()}</small>
+            {/if}
           </button>
         {/each}
       </div>
@@ -96,7 +92,7 @@
 </dialog>
 
 <style>
-  .locale-trigger { width: auto; min-width: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 7px; white-space: nowrap; }
+  .locale-trigger { width: 64px; min-width: 64px; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 7px; white-space: nowrap; }
   .locale-trigger svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .locale-trigger span { font-size: 11px; line-height: 1; font-weight: 800; letter-spacing: .035em; }
   .locale-dialog {
@@ -128,6 +124,7 @@
   .locale-grid button.selected { border-color: var(--locale-accent); background: var(--locale-selected); box-shadow: inset 0 0 0 1px var(--locale-accent); }
   .locale-grid button:hover, .locale-close:hover { border-color: var(--locale-accent); background: var(--locale-hover); }
   .locale-grid span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .locale-name { flex: 1; }
   small { flex: none; font-size: .66rem; color: var(--locale-muted); }
   .locale-empty { text-align: center; color: var(--locale-muted); }
   input:focus, button:focus-visible { outline: 2px solid var(--locale-accent); outline-offset: 2px; }

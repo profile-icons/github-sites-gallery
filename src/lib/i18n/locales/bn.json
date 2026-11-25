@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "সাইট",
   "pageTitle": "{name}-এর সাইট",
-  "deployed": "{count}টি প্রকাশিত রিপোজিটরি",
+  "deployed": "{count}টি রিপোজিটরি",
   "openGithub": "খুলুন {name} · GitHub",
   "openSource": "খুলুন · GitHub রিপোজিটরি",
   "toolbar": "খুঁজুন · ফিল্টার · সাজান",

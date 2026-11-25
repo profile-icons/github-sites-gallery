@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "المواقع",
   "pageTitle": "مواقع {name}",
-  "deployed": "{count} مستودعات منشورة",
+  "deployed": "{count} مستودعات",
   "openGithub": "فتح {name} · GitHub",
   "openSource": "فتح · مستودع GitHub",
   "toolbar": "بحث · تصفية · ترتيب",

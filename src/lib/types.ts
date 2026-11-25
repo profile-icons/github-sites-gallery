@@ -20,6 +20,7 @@ export interface Site {
   readonly name: string
   readonly fullName: string
   readonly description: string
+  readonly descriptionTranslations?: Readonly<Record<string, string>>
   readonly repoUrl: string
   readonly siteUrl: string
   readonly isPrivate: boolean
@@ -34,11 +35,13 @@ export interface Site {
   readonly trafficClones?: number | null
   readonly createdAt: string | null
   readonly activityAt: string | null
+  readonly screenshotDark?: string
   readonly screenshot: string
 }
 
 export interface Profile {
   readonly login: string
+  readonly type?: 'Person' | 'Organization'
   readonly name: string | null
   readonly avatarUrl: string
   readonly profileUrl: string
@@ -47,6 +50,14 @@ export interface Profile {
 export interface GalleryMetadata {
   readonly profile: Profile
   readonly srcRepoUrl: string | null
+}
+
+export interface SiteLink {
+  readonly name: string
+  readonly url: string
+  readonly label: string
+  readonly viewBox: string
+  readonly iconBody: string
 }
 
 export interface SortOption {

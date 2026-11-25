@@ -1,94 +1,133 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { type Browser, chromium, type Page, type Response } from 'playwright'
-import type { Site } from '../src/lib/types'
+import type { Site, Theme } from '../src/lib/types'
 import { type AppConfig, loadConfig } from './lib/config'
+import { hasDarkPreview } from './lib/screenshot'
 import { mapConcurr } from './lib/site'
 
 const SITES_FILE: string = path.resolve('src/lib/data/sites.json')
 const SCREENSHOTS_DIR: string = path.resolve('static/screenshots')
 const SCREENSHOT_CONCURR: number = 3
-const { screenshotDelayMS }: AppConfig = loadConfig()
+const { screenshotDelayMS, screenshotThemes }: AppConfig = await loadConfig()
 const sites: Site[] = parseSites(await readFile(SITES_FILE, 'utf8'))
 let capturedCount: number = 0
+let darkCount: number = 0
+const DARK_DIR = path.join(SCREENSHOTS_DIR, 'dark')
 
+await mkdir(DARK_DIR, { recursive: true })
 if (!sites.length) {
-  console.log('Captured 0 site(s).')
-  console.log('Removed 0 site(s) returning HTTP 404.')
+  await removeStaleScreenshots(sites)
+  console.log('Captured 0 sites.')
   process.exit(0)
 }
-
-await mkdir(SCREENSHOTS_DIR, { recursive: true })
 const browser: Browser = await chromium.launch({ headless: true })
-let isKeep: boolean[]
+let results: (Site | null)[]
 
 try {
-  isKeep = await mapConcurr(
-    sites,
-    SCREENSHOT_CONCURR,
-    (site: Site): Promise<boolean> => capture(browser, site),
-  )
+  results = await mapConcurr(sites, SCREENSHOT_CONCURR, (site: Site) => capture(browser, site))
 } finally {
   await browser.close()
 }
 
-const retained: Site[] = sites.filter(
-  (_: Site, index: number): boolean | undefined => isKeep[index],
-)
-const removedCount: number = sites.length - retained.length
-if (removedCount) {
-  await writeFile(SITES_FILE, `${JSON.stringify(retained, null, 2)}\n`)
-}
+const retained = results.filter((site): site is Site => site !== null)
+const removedCount = sites.length - retained.length
+await writeFile(SITES_FILE, `${JSON.stringify(retained, null, 2)}\n`)
 await removeStaleScreenshots(retained)
-console.log(`Captured ${capturedCount} site(s).`)
+console.log(
+  `Captured ${capturedCount} primary preview(s), with ${darkCount} distinct dark preview(s).`,
+)
 console.log(`Removed ${removedCount} site(s) returning HTTP 404.`)
 
-async function capture(browser: Browser, site: Site): Promise<boolean> {
+type CaptureResult = { status: 'ok'; image: Buffer } | { status: 'not-found' | 'failed' }
+
+async function captureTheme(browser: Browser, site: Site, theme: Theme): Promise<CaptureResult> {
   const page: Page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
+    colorScheme: theme,
+    reducedMotion: 'reduce',
   })
-  const outPath: string = path.join(SCREENSHOTS_DIR, path.basename(site.screenshot))
-
   try {
     const res: Response | null = await page.goto(site.siteUrl, {
       waitUntil: 'domcontentloaded',
-      timeout: 25_000,
+      timeout: 60_000,
     })
-    if (res?.status() === 404) {
-      await removeIfPresent(outPath)
-      return false
-    }
-
+    if (res?.status() === 404) return { status: 'not-found' }
+    if (res && res.status() >= 400) throw new Error(`HTTP ${res.status()}`)
+    const selector = screenshotThemes[site.fullName.toLowerCase()]?.[theme]
+    if (selector) await page.locator(selector).click({ timeout: 10_000 })
     await settle(page)
-    await page.screenshot({
-      path: outPath,
+    const image = await page.screenshot({
       type: 'webp',
       quality: 78,
       fullPage: false,
       animations: 'disabled',
+      timeout: 30_000,
     })
-    capturedCount += 1
-    return true
-  } catch {
-    return true
+    return { status: 'ok', image }
+  } catch (error) {
+    console.warn(`Could not capture ${theme} preview of ${site.fullName}: ${String(error)}`)
+    return { status: 'failed' }
   } finally {
     await page.close()
   }
 }
 
+async function capture(browser: Browser, site: Site): Promise<Site | null> {
+  const { screenshotDark: _previousDark, ...base } = site
+  const filename = path.basename(site.screenshot)
+  const lightPath = path.join(SCREENSHOTS_DIR, filename)
+  const darkPath = path.join(DARK_DIR, filename)
+  const light = await captureTheme(browser, site, 'light')
+  if (light.status === 'not-found') {
+    await removeIfPresent(lightPath)
+    await removeIfPresent(darkPath)
+    return null
+  }
+  if (light.status !== 'ok') return base
+  await writeFile(lightPath, light.image)
+  capturedCount += 1
+
+  const dark = await captureTheme(browser, site, 'dark')
+  if (dark.status !== 'ok') return base
+  const comparison = await browser.newPage()
+  try {
+    const distinct = await comparison.evaluate(hasDarkPreview, {
+      light: light.image.toString('base64'),
+      dark: dark.image.toString('base64'),
+    })
+    if (!distinct) return base
+    await writeFile(darkPath, dark.image)
+    darkCount += 1
+    return { ...base, screenshotDark: `screenshots/dark/${filename}` }
+  } catch (error) {
+    console.warn(`Could not compare previews of ${site.fullName}: ${String(error)}`)
+    return base
+  } finally {
+    await comparison.close()
+  }
+}
+
 async function settle(page: Page): Promise<void> {
   await page.waitForTimeout(screenshotDelayMS)
-  await page.evaluate(async (): Promise<FontFaceSet> => document.fonts.ready)
+  await page.evaluate(async (): Promise<void> => {
+    await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 5_000))])
+  })
 }
 
 async function removeStaleScreenshots(sites: readonly Site[]): Promise<void> {
-  const expected: Set<string> = new Set(
-    sites.map((site: Site): string => path.basename(site.screenshot)),
+  const light = new Set(sites.map((site) => path.basename(site.screenshot)))
+  const dark = new Set(
+    sites.flatMap((site) => (site.screenshotDark ? [path.basename(site.screenshotDark)] : [])),
   )
-  for (const file of await readdir(SCREENSHOTS_DIR)) {
-    if (file.endsWith('.webp') && !expected.has(file))
-      await unlink(path.join(SCREENSHOTS_DIR, file))
+  for (const [directory, expected] of [
+    [SCREENSHOTS_DIR, light],
+    [DARK_DIR, dark],
+  ] as const) {
+    for (const file of await readdir(directory)) {
+      if (file.endsWith('.webp') && !expected.has(file)) await unlink(path.join(directory, file))
+    }
   }
 }
 
@@ -127,7 +166,8 @@ function isSite(value: unknown): value is Site {
     (value.contributors === null || isFiniteNumber(value.contributors)) &&
     isNullableString(value.createdAt) &&
     isNullableString(value.activityAt) &&
-    isString(value.screenshot)
+    isString(value.screenshot) &&
+    (value.screenshotDark === undefined || isString(value.screenshotDark))
   )
 }
 

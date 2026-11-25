@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "אתרים",
   "pageTitle": "האתרים של {name}",
-  "deployed": "{count} מאגרים שפורסמו",
+  "deployed": "{count} מאגרים",
   "openGithub": "פתיחה {name} · GitHub",
   "openSource": "פתיחה · מאגר GitHub",
   "toolbar": "חיפוש · סינון · מיון",

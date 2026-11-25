@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Websteder",
   "pageTitle": "{name}s websteder",
-  "deployed": "{count} udgivne kodearkiver",
+  "deployed": "{count} kodearkiver",
   "openGithub": "Åbn {name} · GitHub",
   "openSource": "Åbn · GitHub-depot",
   "toolbar": "Søg · Filtrér · Sortér",

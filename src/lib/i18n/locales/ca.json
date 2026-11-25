@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Llocs web",
   "pageTitle": "Llocs web de {name}",
-  "deployed": "{count} repositoris desplegats",
+  "deployed": "{count} repositoris",
   "openGithub": "Obre {name} · GitHub",
   "openSource": "Obre · Repositori de GitHub",
   "toolbar": "Cerca · Filtra · Ordena",

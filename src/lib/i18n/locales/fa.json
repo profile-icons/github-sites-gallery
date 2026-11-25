@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "وبگاه‌ها",
   "pageTitle": "وبگاه‌های {name}",
-  "deployed": "{count} مخزن منتشرشده",
+  "deployed": "{count} مخزن",
   "openGithub": "باز کردن {name} · GitHub",
   "openSource": "باز کردن · مخزن GitHub",
   "toolbar": "جستجو · پالایش · مرتب‌سازی",

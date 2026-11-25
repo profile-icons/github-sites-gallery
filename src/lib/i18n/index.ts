@@ -6,47 +6,21 @@ export type MsgKey = keyof typeof eng
 export type Msgs = Record<MsgKey, string>
 export type TranslationParams = Readonly<Record<string, string | number>>
 export type Translator = (key: MsgKey, params?: TranslationParams) => string
-type LocaleLoader = () => Promise<Msgs>
-
-export const STORAGE_KEY: string = 'gallery-locale'
-const modules: Record<string, LocaleLoader> = import.meta.glob<Msgs>(
-  ['./locales/*.json', '!./locales/en.json'],
-  {
-    import: 'default',
-  },
-)
-const loaders: Map<Locale, LocaleLoader> = new Map(
-  Object.entries(modules).map(([path, load]: [string, LocaleLoader]): [Locale, LocaleLoader] => [
+const modules = import.meta.glob<Msgs>('./locales/*.json', {
+  eager: true,
+  import: 'default',
+})
+const dicts = new Map<Locale, Msgs>(
+  Object.entries(modules).map(([path, messages]): [Locale, Msgs] => [
     path.slice(path.lastIndexOf('/') + 1, -5),
-    load,
+    messages,
   ]),
 )
-export const supLocales: readonly Locale[] = ['en', ...loaders.keys()].sort()
+dicts.set('en', eng)
+export const supLocales: readonly Locale[] = [...dicts.keys()].sort()
 const curLocale: Writable<Locale> = writable<Locale>('en')
 export const locale: Readable<Locale> = { subscribe: curLocale.subscribe }
-const dicts: Map<Locale, Msgs> = new Map<Locale, Msgs>([['en', eng]])
-const pending: Map<Locale, Promise<Msgs>> = new Map<Locale, Promise<Msgs>>()
-const rtl: ReadonlySet<Locale> = new Set([
-  'ar',
-  'arc',
-  'ckb',
-  'dv',
-  'fa',
-  'hbo',
-  'he',
-  'ks',
-  'ku',
-  'pal',
-  'phn',
-  'ps',
-  'sam',
-  'sd',
-  'syc',
-  'ug',
-  'ur',
-  'yi',
-])
-let reqNum: number = 0
+const rtl: ReadonlySet<Locale> = new Set(['ar', 'fa', 'he', 'ps', 'sd', 'ur', 'yi'])
 
 export function isLocaleRTL(code: Locale): boolean {
   return rtl.has(code.toLowerCase().split('-', 1)[0] ?? code)
@@ -70,42 +44,52 @@ export const t: Readable<Translator> = derived(
       translate(key, code, params),
 )
 
-export async function setLocale(code: Locale): Promise<boolean> {
-  const id: number = ++reqNum
-  const nxt: Locale = code === 'en' || loaders.has(code) ? code : 'en'
-  if (!dicts.has(nxt)) {
-    const load: LocaleLoader | undefined = loaders.get(nxt)
-    if (load) {
-      let loading: Promise<Msgs> | undefined = pending.get(nxt)
-      if (!loading) {
-        loading = load()
-        pending.set(nxt, loading)
-      }
-      try {
-        dicts.set(nxt, await loading)
-      } finally {
-        pending.delete(nxt)
-      }
-    }
-  }
-  if (id !== reqNum) return false
+export function setLocale(code: Locale): Promise<boolean> {
+  const nxt = dicts.has(code) ? code : 'en'
   curLocale.set(nxt)
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = nxt
+    document.documentElement.lang = nxt === 'ns' ? 'nso' : nxt
     document.documentElement.dir = isLocaleRTL(nxt) ? 'rtl' : 'ltr'
     document.documentElement.dataset.locale = nxt
   }
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, nxt)
-  } catch {}
-  return true
+  return Promise.resolve(true)
 }
 
-export function restoreLocale(): void {
-  try {
-    const saved: string | null = localStorage.getItem(STORAGE_KEY)
-    if (saved && supLocales.includes(saved)) void setLocale(saved).catch((): undefined => undefined)
-  } catch {}
+const browserAliases: Readonly<Record<string, Locale>> = {
+  fil: 'tl',
+  in: 'id',
+  iw: 'he',
+  ji: 'yi',
+  nb: 'no',
+  nn: 'no',
+  nso: 'ns',
 }
 
-export { localeDisplayName } from './names.ts'
+export function matchBrowserLocale(languages: readonly string[]): Locale | undefined {
+  for (const language of languages) {
+    const normalized: string = language.trim().toLowerCase().replaceAll('_', '-')
+    const base: string = normalized.split('-', 1)[0] ?? normalized
+    for (const code of [normalized, base]) {
+      const candidate: Locale = browserAliases[code] ?? code
+      if (supLocales.includes(candidate)) return candidate
+    }
+  }
+  return undefined
+}
+
+export function initBrowserLocale(): () => void {
+  function browserLocale(): Locale | undefined {
+    return matchBrowserLocale([...navigator.languages, navigator.language])
+  }
+
+  function handleLanguageChange(): void {
+    const code: Locale | undefined = browserLocale()
+    if (code) void setLocale(code).catch((): undefined => undefined)
+  }
+
+  window.addEventListener('languagechange', handleLanguageChange)
+  void setLocale(browserLocale() ?? 'en').catch((): undefined => undefined)
+  return (): void => window.removeEventListener('languagechange', handleLanguageChange)
+}
+
+export { localeDisplayName, localeLabels, matchesLocaleSearch } from './names.ts'

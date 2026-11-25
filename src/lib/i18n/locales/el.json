@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Ιστότοποι",
   "pageTitle": "Ιστότοποι του χρήστη {name}",
-  "deployed": "{count} δημοσιευμένα αποθετήρια",
+  "deployed": "{count} αποθετήρια",
   "openGithub": "Άνοιγμα {name} · GitHub",
   "openSource": "Άνοιγμα · Αποθετήριο GitHub",
   "toolbar": "Αναζήτηση · Φίλτρο · Ταξινόμηση",

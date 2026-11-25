@@ -1,19 +1,14 @@
 name: GitHub Sites Gallery
 description: Deploy a preview gallery of sites deployed from and linked to public and private user and org repositories.
 branding:
-  icon: 'layout'
-  color: 'blue'
+  icon: "layout"
+  color: "blue"
 
 inputs:
-  gh_usernames:
-    description: Comma-separated GitHub usernames.
-    required: false
-    default: ''
-
   gh_pat:
     description: Optional GitHub PAT.
     required: false
-    default: ''
+    default: ""
 
 outputs:
   build-path:
@@ -28,23 +23,22 @@ runs:
   using: composite
   steps:
     - name: Config Pages
+      id: pages
       uses: actions/configure-pages@v6
 
     - name: Config path
       shell: bash
+      env:
+        PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        PAGES_PATH: ${{ steps.pages.outputs.base_path }}
       run: |
-        repo="${GITHUB_REPOSITORY##*/}"
-        if [[ "$repo" == "${GITHUB_REPOSITORY_OWNER}.github.io" ]]; then
-          echo "BASE_PATH=" >> "$GITHUB_ENV"
-        else
-          echo "BASE_PATH=/$repo" >> "$GITHUB_ENV"
-        fi
+        echo "GALLERY_URL=$PAGES_URL" >> "$GITHUB_ENV"
+        echo "BASE_PATH=$PAGES_PATH" >> "$GITHUB_ENV"
 
     - name: Build
       id: gallery
       uses: $/.github/actions/build-gallery
       with:
-        gh_usernames: ${{ inputs.gh_usernames }}
         gh_pat: ${{ inputs.gh_pat }}
 
     - name: Upload

@@ -46,6 +46,20 @@ export class GitHubAPI {
     this.#privateAPI = auth ? this.#api : null
   }
 
+  async account(login: string): Promise<Account | undefined> {
+    try {
+      return (
+        await this.#publicRequest(
+          (client: Octokit): Promise<ResponseFor<'GET /users/{username}'>> =>
+            client.rest.users.getByUsername({ username: login }),
+        )
+      ).data
+    } catch (error: unknown) {
+      console.warn(`Could not fetch GitHub profile ${login}: ${errMsg(error)}`)
+      return undefined
+    }
+  }
+
   async collectRepos(logins: readonly string[]): Promise<{
     repos: readonly Repo[]
     accounts: ReadonlyMap<string, Account>

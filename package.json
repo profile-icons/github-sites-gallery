@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Preview gallery of sites deployed from and linked to public and private user and org repositories.",
+  "description": "Deploy a preview gallery for sites linked to or deployed from public/private user/organisation GitHub repositories. Filter by languages & topics. Sort by stars, traffic, languages (used), forks, contributor count, activity, created.",
   "author": "profile-icons",
   "repository": {
     "type": "git",
@@ -19,31 +19,32 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "prepare:data": "tsx scripts/sites.ts && tsx scripts/capture.ts",
+    "prepare:data": "tsx scripts/sites.ts && tsx scripts/translate.ts && tsx scripts/capture.ts",
     "dev:data": "npm run prepare:data && npm run dev",
-    "build:data": "npm run prepare:data && npm run build",
-    "verify": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && biome check .",
-    "verify:fix": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && biome check --write ."
+    "build:data": "tsx scripts/seo.ts && npm run prepare:data && npm run build",
+    "verify": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && biome check .&& cargo fmt --manifest-path scripts/translator/Cargo.toml --check && cargo clippy --manifest-path scripts/translator/Cargo.toml --all-targets -- -D warnings",
+    "verify:fix": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && biome check --write . && cargo fmt --manifest-path scripts/translator/Cargo.toml && cargo clippy --manifest-path scripts/translator/Cargo.toml --all-targets --fix --allow-dirty --allow-staged -- -D warnings"
   },
   "dependencies": {
-    "clean": "^4.0.2",
     "fuse.js": "^7.5.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
-    "@octokit/types": "^18.0.0",
+    "@biomejs/biome": "2.6.10",
+    "@iconify-json/bi": "^1.2.7",
+    "@octokit/types": "^19.0.0",
     "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.2.0",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@types/node": "^26.6.6",
-    "octokit": "^5.0.5",
-    "playwright": "^1.65.0",
+    "@sveltejs/kit": "^3.5.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^26.6.11",
+    "octokit": "^5.0.7",
+    "playwright": "^1.65.2",
     "sass": "^1.108.2",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "simple-icons": "^16.40.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.2"
   },
   "imports": {
     "#lib/*": "./src/lib/*"

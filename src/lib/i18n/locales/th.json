@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "เว็บไซต์",
   "pageTitle": "เว็บไซต์ของ {name}",
-  "deployed": "คลังโค้ดที่เผยแพร่แล้ว {count} แห่ง",
+  "deployed": "คลังโค้ด {count} แห่ง",
   "openGithub": "เปิด {name} · GitHub",
   "openSource": "เปิด · คลังโค้ด GitHub",
   "toolbar": "ค้นหา · กรอง · เรียงลำดับ",

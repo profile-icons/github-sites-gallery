@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Sivustot",
   "pageTitle": "Käyttäjän {name} sivustot",
-  "deployed": "{count} julkaistua tietovarastoa",
+  "deployed": "{count} tietovarastoa",
   "openGithub": "Avaa {name} · GitHub",
   "openSource": "Avaa · GitHub-arkisto",
   "toolbar": "Hae · Suodata · Järjestä",

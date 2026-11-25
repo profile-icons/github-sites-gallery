@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "គេហទំព័រ",
   "pageTitle": "{name} · គេហទំព័រ",
-  "deployed": "{count} ឃ្លាំងដែលបានផ្សព្វផ្សាយ",
+  "deployed": "ឃ្លាំង {count}",
   "openGithub": "បើក {name} · GitHub",
   "openSource": "បើក · ឃ្លាំង GitHub",
   "toolbar": "ស្វែងរក · តម្រង · តម្រៀប",

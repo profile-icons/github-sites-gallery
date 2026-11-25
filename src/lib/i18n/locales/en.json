@@ -13,7 +13,7 @@
   "ownerTitle": "{name}'s",
   "sitesTitle": "Sites",
   "pageTitle": "{name}'s Sites",
-  "deployed": "{count} deployed repositories",
+  "deployed": "{count} repositories",
   "openGithub": "Open {name} on GitHub",
   "openSource": "Open this site's source repository on GitHub",
   "toolbar": "Search, filter and sort",

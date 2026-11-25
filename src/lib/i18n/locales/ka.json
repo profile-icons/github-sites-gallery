@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "საიტები",
   "pageTitle": "{name} · საიტები",
-  "deployed": "{count} გამოქვეყნებული რეპოზიტორიები",
+  "deployed": "{count} რეპოზიტორია",
   "openGithub": "გახსნა {name} · GitHub",
   "openSource": "გახსნა · GitHub-ის საცავი",
   "toolbar": "ძებნა · გაფილტვრა · დალაგება",

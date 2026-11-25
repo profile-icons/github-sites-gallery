@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Сайттар",
   "pageTitle": "{name} · Сайттар",
-  "deployed": "{count} жарияланған репозиторийлер",
+  "deployed": "{count} репозиторий",
   "openGithub": "Ашу {name} · GitHub",
   "openSource": "Ашу · GitHub репозиторийі",
   "toolbar": "Іздеу · Сүзгі · Сұрыптау",

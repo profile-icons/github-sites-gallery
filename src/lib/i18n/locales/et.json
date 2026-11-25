@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Veebilehed",
   "pageTitle": "{name} · Veebilehed",
-  "deployed": "{count} avaldatud koodihoidlad",
+  "deployed": "{count} koodihoidlat",
   "openGithub": "Ava {name} · GitHub",
   "openSource": "Ava · GitHubi hoidla",
   "toolbar": "Otsi · Filtreeri · Sordi",

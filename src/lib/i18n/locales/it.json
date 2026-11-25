@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Siti",
   "pageTitle": "Siti di {name}",
-  "deployed": "{count} repository pubblicati",
+  "deployed": "{count} repository",
   "openGithub": "Apri {name} · GitHub",
   "openSource": "Apri · Repositorio GitHub",
   "toolbar": "Cerca · Filtra · Ordina",

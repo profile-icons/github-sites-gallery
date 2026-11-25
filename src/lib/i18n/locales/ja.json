@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "サイト",
   "pageTitle": "{name} のサイト",
-  "deployed": "{count} 件の公開済みリポジトリ",
+  "deployed": "{count} 件のリポジトリ",
   "openGithub": "開く {name} · GitHub",
   "openSource": "開く · GitHubリポジトリ",
   "toolbar": "検索 · 絞り込み · 並べ替え",

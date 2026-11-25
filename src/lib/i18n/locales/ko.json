@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "사이트",
   "pageTitle": "{name}의 사이트",
-  "deployed": "배포된 저장소 {count}개",
+  "deployed": "저장소 {count}개",
   "openGithub": "열기 {name} · GitHub",
   "openSource": "열기 · GitHub 저장소",
   "toolbar": "검색 · 필터 · 정렬",

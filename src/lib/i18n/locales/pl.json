@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Witryny",
   "pageTitle": "Witryny użytkownika {name}",
-  "deployed": "{count} opublikowanych repozytoriów",
+  "deployed": "{count} repozytoriów",
   "openGithub": "Otwórz {name} · GitHub",
   "openSource": "Otwórz · Repozytorium GitHuba",
   "toolbar": "Szukaj · Filtruj · Sortuj",

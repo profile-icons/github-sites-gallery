@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Сайти",
   "pageTitle": "Сайти користувача {name}",
-  "deployed": "{count} опублікованих репозиторіїв",
+  "deployed": "{count} репозиторіїв",
   "openGithub": "Відкрити {name} · GitHub",
   "openSource": "Відкрити · Репозиторій GitHub",
   "toolbar": "Пошук · Фільтр · Сортування",

@@ -1,17 +1,19 @@
 <script lang="ts">
   import { asset } from '$app/paths'
-  import { t } from '#lib/i18n/index.ts'
+  import { locale, t } from '#lib/i18n/index.ts'
   import { onMount, tick } from 'svelte'
-  import type { Lang, Site } from '#lib/types.ts'
+  import type { Lang, Site, Theme } from '#lib/types.ts'
   import LockIcon from './icons/LockIcon.svelte'
   import Octicon from './icons/Octicon.svelte'
 
   export let site: Site
+  export let theme: Theme = 'light'
 
-  let isImgFail: boolean = false
+  let failedImages: string[] = []
   let langLimit: number = 5
   let langRow: HTMLDivElement | null = null
   let repoIcon: 'repo-forked' | 'repo-template' | 'repo' = 'repo'
+  let screenshotPath: string
   let screenshotUrl: string
   let visLangs: Lang[]
   let nameSeparator: number
@@ -22,14 +24,17 @@
   let privateLinkLbl: string
   let repoGithubLbl: string
 
-  $: screenshotUrl = site.screenshot
-    ? asset(site.screenshot.replace(/^\/+/, '') as Parameters<typeof asset>[0])
+  $: screenshotPath = theme === 'dark' && site.screenshotDark && !failedImages.includes(site.screenshotDark)
+    ? site.screenshotDark
+    : site.screenshot
+  $: screenshotUrl = screenshotPath && !failedImages.includes(screenshotPath)
+    ? asset(screenshotPath.replace(/^\/+/, '') as Parameters<typeof asset>[0])
     : ''
   $: visLangs = site.languages.slice(0, langLimit)
   $: nameSeparator = site.fullName.lastIndexOf('/')
   $: repoOwner = nameSeparator >= 0 ? site.fullName.slice(0, nameSeparator) : ''
   $: repoName = site.fullName.slice(nameSeparator + 1)
-  $: summary = site.description || $t('noDescription')
+  $: summary = site.descriptionTranslations?.[$locale] || site.description || $t('noDescription')
   $: initials = site.name
     .split(/[-_\s]+/)
     .filter(Boolean)
@@ -62,13 +67,15 @@
 <article class={site.isPrivate ? 'site-card is-private' : 'site-card'}>
   <a class="preview" href={site.siteUrl} target="_blank" rel="noreferrer" aria-label={$t('openSite', { name: site.fullName })}>
     <div class="preview-image">
-      {#if screenshotUrl && !isImgFail}
-        <img
-          src={screenshotUrl}
-          alt={$t('preview', { name: site.fullName })}
-          loading="lazy"
-          onerror={(): boolean => (isImgFail = true)}
-        />
+      {#if screenshotUrl}
+        {#key screenshotPath}
+          <img
+            src={screenshotUrl}
+            alt={$t('preview', { name: site.fullName })}
+            loading="lazy"
+            onerror={() => { failedImages = [...failedImages, screenshotPath] }}
+          />
+        {/key}
       {:else}
         <div class="preview-fallback" aria-hidden="true">
           <span>{initials}</span>
@@ -113,7 +120,7 @@
       {/if}
     </div>
 
-    <p>{summary}</p>
+    <p dir="auto">{summary}</p>
 
     <div class="card-meta">
       <div bind:this={langRow} class="meta-row" aria-label={$t('languages')}>

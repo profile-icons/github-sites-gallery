@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Trang web",
   "pageTitle": "Trang web của {name}",
-  "deployed": "{count} kho mã đã triển khai",
+  "deployed": "{count} kho mã",
   "openGithub": "Mở {name} · GitHub",
   "openSource": "Mở · Kho lưu trữ GitHub",
   "toolbar": "Tìm kiếm · Lọc · Sắp xếp",

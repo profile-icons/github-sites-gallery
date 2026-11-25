@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Websites",
   "pageTitle": "Websites van {name}",
-  "deployed": "{count} gepubliceerde repositories",
+  "deployed": "{count} repositories",
   "openGithub": "Openen {name} · GitHub",
   "openSource": "Openen · GitHub-opslagplaats",
   "toolbar": "Zoeken · Filteren · Sorteren",

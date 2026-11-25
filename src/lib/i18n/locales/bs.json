@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Stranice",
   "pageTitle": "{name} · Stranice",
-  "deployed": "{count} objavljeni repozitoriji",
+  "deployed": "{count} repozitorija",
   "openGithub": "Otvori {name} · GitHub",
   "openSource": "Otvori · Repozitorij na GitHubu",
   "toolbar": "Pretraži · Filter · Poredaj",

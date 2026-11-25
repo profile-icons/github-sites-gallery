@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "网站",
   "pageTitle": "{name} 的网站",
-  "deployed": "{count} 个已部署的仓库",
+  "deployed": "{count} 个仓库",
   "openGithub": "打开 {name} · GitHub",
   "openSource": "打开 · GitHub 存储库",
   "toolbar": "搜索 · 筛选 · 排序",

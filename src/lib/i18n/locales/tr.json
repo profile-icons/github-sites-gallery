@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Siteler",
   "pageTitle": "{name} siteleri",
-  "deployed": "{count} yayımlanan depo",
+  "deployed": "{count} depo",
   "openGithub": "Aç {name} · GitHub",
   "openSource": "Aç · GitHub deposu",
   "toolbar": "Ara · Filtrele · Sırala",

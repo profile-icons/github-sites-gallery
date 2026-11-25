@@ -20,7 +20,7 @@ type SiteCandidate = { repo: Repo; site: ResSite }
 const SITES_OUTPUT: string = path.resolve('src/lib/data/sites.json')
 const METADATA_OUTPUT: string = path.resolve('src/lib/data/metadata.json')
 
-const config: AppConfig = loadConfig()
+const config: AppConfig = await loadConfig()
 const gh: GitHubAPI = new GitHubAPI(config)
 
 try {
@@ -31,14 +31,21 @@ try {
 
 async function sync(): Promise<void> {
   if (!config.logins.length) {
-    console.log('No GitHub username could be determined.')
+    console.log('No GitHub username could be determined; generating an empty gallery.')
+    await Promise.all([
+      writeJson(SITES_OUTPUT, []),
+      writeJson(METADATA_OUTPUT, {
+        profile: await buildProfile(new Map()),
+        srcRepoUrl: config.srcRepoUrl,
+      } satisfies GalleryMetadata),
+    ])
     return
   }
 
   const { repos, accounts }: Awaited<ReturnType<GitHubAPI['collectRepos']>> = await gh.collectRepos(
     config.logins,
   )
-  const profile: Profile = buildProfile(accounts)
+  const profile: Profile = await buildProfile(accounts)
   console.log(`Header profile: ${profile.login}.`)
   const metadata: GalleryMetadata = {
     profile,
@@ -122,12 +129,18 @@ async function buildSite(repo: Repo, deployed: ResSite): Promise<Site> {
   }
 }
 
-function buildProfile(accounts: ReadonlyMap<string, Account>): Profile {
+async function buildProfile(accounts: ReadonlyMap<string, Account>): Promise<Profile> {
   const login: string = config.primaryLogin || config.logins[0] || ''
-  const account: Account | undefined = accounts.get(login.toLowerCase())
+  const account: Account | undefined =
+    accounts.get(login.toLowerCase()) ?? (login ? await gh.account(login) : undefined)
   return {
     login: account?.login || login,
     name: account?.name || null,
+    ...(account?.type === 'Organization'
+      ? { type: 'Organization' as const }
+      : account?.type === 'User'
+        ? { type: 'Person' as const }
+        : {}),
     avatarUrl: account?.avatar_url || (login ? `https://github.com/${login}.png?size=96` : ''),
     profileUrl: account?.html_url || (login ? `https://github.com/${login}` : 'https://github.com'),
   }

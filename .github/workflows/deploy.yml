@@ -8,7 +8,7 @@ on:
       - README.md
   workflow_dispatch:
   schedule:
-    - cron: '0 2 * * *'
+    - cron: "0 2 * * *"
 
 permissions:
   contents: read
@@ -21,28 +21,37 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       - name: Config
+        id: pages
         uses: actions/configure-pages@v6
 
       - name: Configure path
         shell: bash
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          PAGES_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
-          repo="${GITHUB_REPOSITORY##*/}"
-          if [[ "$repo" == "${GITHUB_REPOSITORY_OWNER}.github.io" ]]; then
-            echo "BASE_PATH=" >> "$GITHUB_ENV"
-          else
-            echo "BASE_PATH=/$repo" >> "$GITHUB_ENV"
-          fi
+          echo "GALLERY_URL=$PAGES_URL" >> "$GITHUB_ENV"
+          echo "BASE_PATH=$PAGES_PATH" >> "$GITHUB_ENV"
 
       - name: Build
         id: gallery
-        uses: $/.github/actions/build-gallery
+        uses: ./.github/actions/build-gallery
         with:
-          gh_usernames: ${{ secrets.GH_USERNAMES }}
           gh_pat: ${{ secrets.GH_PAT }}
+          is_reuse_translator: ${{ github.event_name == 'push' }}
 
       - name: Upload
         uses: actions/upload-pages-artifact@v5

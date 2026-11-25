@@ -13,7 +13,7 @@
   "ownerTitle": "{name} ·",
   "sitesTitle": "Site-uri",
   "pageTitle": "Site-urile lui {name}",
-  "deployed": "{count} depozite publicate",
+  "deployed": "{count} depozite",
   "openGithub": "Deschide {name} · GitHub",
   "openSource": "Deschide · Depozit GitHub",
   "toolbar": "Caută · Filtrează · Sortează",
